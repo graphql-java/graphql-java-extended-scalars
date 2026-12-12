@@ -103,14 +103,22 @@ public final class RegexScalar {
         Coercing<String, String> coercing = new Coercing<>() {
             @Override
             public String serialize(Object input, GraphQLContext graphQLContext, Locale locale) throws CoercingSerializeException {
-                String value = String.valueOf(input);
-                return matches(value, CoercingSerializeException::new);
+                if (!(input instanceof String)) {
+                    throw new CoercingSerializeException(
+                            "Expected type 'String' but was '" + typeName(input) + "'."
+                    );
+                }
+                return matches((String) input, CoercingSerializeException::new);
             }
 
             @Override
             public String parseValue(Object input, GraphQLContext graphQLContext, Locale locale) throws CoercingParseValueException {
-                String value = String.valueOf(input);
-                return matches(value, CoercingParseValueException::new);
+                if (!(input instanceof String)) {
+                    throw new CoercingParseValueException(
+                            "Expected type 'String' but was '" + typeName(input) + "'."
+                    );
+                }
+                return matches((String) input, CoercingParseValueException::new);
             }
 
             @Override
