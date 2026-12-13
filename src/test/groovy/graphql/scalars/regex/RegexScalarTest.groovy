@@ -42,6 +42,31 @@ class RegexScalarTest extends AbstractScalarTest {
         "(02)abc123" || CoercingParseValueException
     }
 
+    // a pattern that accepts anything, so that any rejection below is due to the input type and not the regex
+    GraphQLScalarType anyStringScalar = ExtendedScalars.newRegexScalar("anyString")
+            .addPattern(Pattern.compile(".*"))
+            .build()
+
+    @Unroll
+    def "regex parseValue rejects non-String input #input"() {
+        when:
+        anyStringScalar.getCoercing().parseValue(input, graphQLContext, locale)
+        then:
+        thrown(CoercingParseValueException)
+        where:
+        input << [null, 123, 1.5d, true, [1, 2, 3], [a: 1], "(02)998768".toCharArray(), new StringBuilder("(02)998768")]
+    }
+
+    @Unroll
+    def "regex serialize rejects non-String input #input"() {
+        when:
+        anyStringScalar.getCoercing().serialize(input, graphQLContext, locale)
+        then:
+        thrown(CoercingSerializeException)
+        where:
+        input << [null, 123, 1.5d, true, [1, 2, 3], [a: 1], "(02)998768".toCharArray(), new StringBuilder("(02)998768")]
+    }
+
     @Unroll
     def "basic regex parseLiteral"() {
 
